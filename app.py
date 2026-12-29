@@ -53,9 +53,13 @@ elif page == "Price Prediction":
     st.title("Price Prediction")
     location = st.selectbox("Location", sorted(data["site_location"].dropna().unique()))
     area_type = st.selectbox("Property type", sorted(data["area_type"].dropna().unique()))
-    sqft = st.number_input("Area (sq. ft.)", 300, 10000, 1200, step=50)
     bhk = st.number_input("BHK", 1, 10, 2)
-    bath = st.number_input("Bathrooms", 1, 10, 2)
+    typical = data.loc[data["bhk"] == bhk, "total_sqft"].median()
+    if pd.isna(typical):
+        typical = 500 * bhk
+    typical = int(min(max(round(typical / 50) * 50, 300), 10000))
+    sqft = st.number_input("Area (sq. ft.)", 300, 10000, typical, step=50, key=f"sqft_{bhk}")
+    bath = st.number_input("Bathrooms", 1, 10, int(bhk), key=f"bath_{bhk}")
     balcony = st.number_input("Balconies", 0, 5, 1)
 
     if st.button("Predict Price"):
